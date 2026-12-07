@@ -1,0 +1,216 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+:root {
+  --forest: #263d32;
+  --sage: #54745c;
+  --light: #a9bda5;
+  --cream: #f3f0e7;
+  --white: #fff;
+  --ink: #29372e;
+  --muted: #778278;
+  --line: #e4e9e1;
+  --shadow: 0 12px 32px rgba(38, 61, 50, 0.08);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 !important;
+  padding: 34px 24px !important;
+  min-height: 100vh;
+  background: var(--cream) !important;
+  color: var(--ink);
+  font-family: "DM Sans", Arial, sans-serif !important;
+  line-height: 1.6;
+}
+body > h1,
+body > h2,
+body > h3,
+body > form,
+body > table,
+body > .container,
+body > p,
+body > div {
+  max-width: 1120px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+h1,
+h2,
+h3 {
+  color: var(--forest) !important;
+  font-family: "Playfair Display", Georgia, serif !important;
+  line-height: 1.25;
+}
+h1 {
+  font-size: 32px !important;
+  margin: 8px auto 24px !important;
+}
+h2 {
+  font-size: 27px !important;
+  margin: 8px auto 22px !important;
+}
+.container,
+.card,
+.content,
+.main-content {
+  background: var(--white) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  padding: 28px !important;
+  box-shadow: var(--shadow) !important;
+  max-width: 1120px !important;
+  margin: 22px auto !important;
+}
+body > table,
+table {
+  width: 100% !important;
+  max-width: 1120px !important;
+  margin: 22px auto !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+th {
+  background: var(--forest) !important;
+  color: white !important;
+  text-align: left !important;
+  font-weight: 600;
+}
+th,
+td {
+  padding: 13px 15px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+tr:last-child td {
+  border-bottom: 0 !important;
+}
+tbody tr:nth-child(even) {
+  background: #f7f9f5 !important;
+}
+tbody tr:hover {
+  background: #edf3eb !important;
+}
+a,
+button,
+input[type="submit"] {
+  transition: 0.2s ease;
+}
+a {
+  color: var(--sage);
+  font-weight: 600;
+  text-decoration: none;
+}
+a:hover {
+  color: var(--forest);
+  text-decoration: underline;
+}
+a[href*="tambah"],
+a[href*="katalog"],
+a[href*="dashboard"],
+button,
+input[type="submit"] {
+  display: inline-block;
+  background: var(--sage) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  padding: 10px 17px !important;
+  font:
+    600 14px "DM Sans",
+    sans-serif !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+a[href*="hapus"] {
+  color: #a3443d !important;
+  background: #fff1ef !important;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+a[href*="edit"] {
+  background: #edf3eb;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+form {
+  max-width: 720px !important;
+  margin: 22px auto !important;
+  padding: 28px !important;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+label {
+  display: block;
+  margin: 12px 0 6px;
+  font-weight: 600;
+  color: var(--forest);
+}
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 14px !important;
+  border: 1px solid #d9e1d7 !important;
+  border-radius: 9px !important;
+  background: #fcfdfb !important;
+  font: inherit !important;
+  color: var(--ink);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 3px solid #a9bda555 !important;
+  border-color: var(--sage) !important;
+}
+button:hover,
+input[type="submit"]:hover,
+a[href*="tambah"]:hover {
+  background: var(--forest) !important;
+  color: white !important;
+  transform: translateY(-1px);
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 24px 0;
+}
+.tersedia {
+  color: #35754a !important;
+  font-weight: 700;
+}
+.habis {
+  color: #b54b43 !important;
+  font-weight: 700;
+}
+@media (max-width: 700px) {
+  body {
+    padding: 18px 12px !important;
+  }
+  h1 {
+    font-size: 26px !important;
+  }
+  h2 {
+    font-size: 23px !important;
+  }
+  .container,
+  .card,
+  .content,
+  .main-content,
+  form {
+    padding: 18px !important;
+    overflow-x: auto;
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
