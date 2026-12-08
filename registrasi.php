@@ -2,97 +2,114 @@
 session_start();
 include 'koneksi.php';
 
+if (isset($_SESSION['id_user'])) {
+    header("Location: dashboard.php");
+    exit;
+}
+
 $pesan = "";
 
 if (isset($_POST['daftar'])) {
-    // lanjutkan kode proses registrasi kamu
-}
 
-if (isset($_POST['daftar'])) {
-
-    $nama = trim($_POST['nama']);
-    $username = trim($_POST['username']);
-    $password = $_POST['password'];
-    $jenis = $_POST['jenis_pengguna'];
-    $nomor = trim($_POST['nomor_identitas']);
+    $nama = trim($_POST['nama'] ?? '');
+    $username = trim($_POST['username'] ?? '');
+    $jenis_pengguna = $_POST['jenis_pengguna'] ?? '';
+    $nomor_identitas = trim($_POST['nomor_identitas'] ?? '');
     $kelas = trim($_POST['kelas'] ?? '');
+    $password = $_POST['password'] ?? '';
 
-    if ($nama == "" || $username == "" || $password == "" || $nomor == "") {
-        $pesan = "Semua data wajib diisi!";
-    } elseif (!in_array($jenis, ['siswa', 'guru', 'karyawan'])) {
-        $pesan = "Jenis pengguna tidak valid!";
+    if (
+        $nama == '' ||
+        $username == '' ||
+        $jenis_pengguna == '' ||
+        $nomor_identitas == '' ||
+        $password == ''
+    ) {
+        $pesan = "Semua data wajib diisi.";
+
+    } elseif (!in_array($jenis_pengguna, ['siswa', 'guru', 'karyawan'], true)) {
+        $pesan = "Jenis pengguna tidak valid.";
+
+    } elseif (
+        $jenis_pengguna == 'siswa' &&
+        !preg_match('/^[0-9]{10}$/', $nomor_identitas)
+    ) {
+        $pesan = "NISN harus terdiri dari 10 angka.";
+
+    } elseif (
+        ($jenis_pengguna == 'guru' || $jenis_pengguna == 'karyawan') &&
+        !preg_match('/^[0-9]{18}$/', $nomor_identitas)
+    ) {
+        $pesan = "NIP harus terdiri dari 18 angka.";
+
+    } elseif ($jenis_pengguna == 'siswa' && $kelas == '') {
+        $pesan = "Kelas wajib diisi untuk siswa.";
+
     } elseif (strlen($password) < 6) {
-        $pesan = "Password minimal 6 karakter!";
+        $pesan = "Password minimal 6 karakter.";
+
     } else {
 
-        // Cek username sudah digunakan
         $cek = mysqli_prepare(
             $koneksi,
-            "SELECT id_user FROM users WHERE username = ?"
+            "SELECT id_user FROM users
+             WHERE username = ? OR nomor_identitas = ?
+             LIMIT 1"
         );
 
-        mysqli_stmt_bind_param($cek, "s", $username);
+        mysqli_stmt_bind_param($cek, "ss", $username, $nomor_identitas);
         mysqli_stmt_execute($cek);
-        $hasil = mysqli_stmt_get_result($cek);
 
-        if (mysqli_num_rows($hasil) > 0) {
-            $pesan = "Username sudah digunakan!";
+        $hasil = mysqli_stmt_get_result($cek);
+        $data = mysqli_fetch_assoc($hasil);
+
+        mysqli_stmt_close($cek);
+
+        if ($data) {
+            $pesan = "Username atau nomor identitas sudah terdaftar.";
+
         } else {
 
-            // Cek nomor identitas
-            $cekNomor = mysqli_prepare(
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $role = "peminjam";
+
+            $stmt = mysqli_prepare(
                 $koneksi,
-                "SELECT id_user FROM users WHERE nomor_identitas = ?"
+                "INSERT INTO users
+                (nama, username, password, role, jenis_pengguna, nomor_identitas, kelas)
+                VALUES (?, ?, ?, ?, ?, ?, ?)"
             );
 
-            mysqli_stmt_bind_param($cekNomor, "s", $nomor);
-            mysqli_stmt_execute($cekNomor);
-            $hasilNomor = mysqli_stmt_get_result($cekNomor);
+            mysqli_stmt_bind_param(
+                $stmt,
+                "sssssss",
+                $nama,
+                $username,
+                $hash,
+                $role,
+                $jenis_pengguna,
+                $nomor_identitas,
+                $kelas
+            );
 
-            if (mysqli_num_rows($hasilNomor) > 0) {
-                $pesan = "Nomor identitas sudah terdaftar!";
+            if (mysqli_stmt_execute($stmt)) {
+
+                $id_baru = mysqli_insert_id($koneksi);
+
+                session_regenerate_id(true);
+
+                $_SESSION['id_user'] = $id_baru;
+                $_SESSION['nama'] = $nama;
+                $_SESSION['role'] = 'peminjam';
+
+                header("Location: dashboard.php");
+                exit;
+
             } else {
-
-                $passwordHash = password_hash(
-                    $password,
-                    PASSWORD_DEFAULT
-                );
-
-                $role = "peminjam";
-
-                $query = mysqli_prepare(
-                    $koneksi,
-                    "INSERT INTO users
-                    (nama, username, password, role, jenis_pengguna, nomor_identitas, kelas)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)"
-                );
-
-                mysqli_stmt_bind_param(
-                    $query,
-                    "sssssss",
-                    $nama,
-                    $username,
-                    $passwordHash,
-                    $role,
-                    $jenis,
-                    $nomor,
-                    $kelas
-                );
-
-                if (mysqli_stmt_execute($query)) {
-
-                    // Langsung membuat session setelah registrasi
-                    $_SESSION['id_user'] = mysqli_insert_id($koneksi);
-                    $_SESSION['nama'] = $nama;
-                    $_SESSION['role'] = $role;
-
-                    header("Location: dashboard.php");
-                    exit;
-
-                } else {
-                    $pesan = "Registrasi gagal: " . mysqli_error($koneksi);
-                }
+                $pesan = "Registrasi gagal. Silakan coba lagi.";
             }
+
+            mysqli_stmt_close($stmt);
         }
     }
 }
@@ -103,190 +120,198 @@ if (isset($_POST['daftar'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Registrasi LIBRARIA</title>
-
-    <link rel="stylesheet" href="assets/css/style.css">
-
-    <style>
-        body {
-            background: #F3F0E7;
-            font-family: Arial, sans-serif;
-        }
-
-        .register-container {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 30px 15px;
-        }
-
-        .register-card {
-            width: 100%;
-            max-width: 480px;
-            background: #FFFFFF;
-            padding: 35px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(38,61,50,0.12);
-        }
-
-        .register-card h2 {
-            color: #263D32;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        .register-card p {
-            text-align: center;
-            color: #777;
-            margin-bottom: 25px;
-        }
-
-        .register-card label {
-            display: block;
-            margin: 13px 0 7px;
-            color: #263D32;
-            font-weight: bold;
-        }
-
-        .register-card input,
-        .register-card select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #A9BDA5;
-            border-radius: 7px;
-            box-sizing: border-box;
-        }
-
-        .register-card button {
-            width: 100%;
-            padding: 13px;
-            margin-top: 22px;
-            background: #54745C;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .register-card button:hover {
-            background: #263D32;
-        }
-
-        .pesan {
-            background: #f8dddd;
-            color: #8b2424;
-            padding: 12px;
-            border-radius: 7px;
-            margin-bottom: 15px;
-        }
-
-        .login-link {
-            margin-top: 20px;
-            text-align: center;
-        }
-
-        .login-link a {
-            color: #54745C;
-            font-weight: bold;
-            text-decoration: none;
-        }
-    </style>
+    <title>Daftar | LIBRARIA</title>
+    <link rel="stylesheet" href="assets/css/auth.css">
 </head>
-
 <body>
 
-<div class="register-container">
+<div class="auth-shell register-shell">
 
-    <div class="register-card">
+    <section class="auth-visual">
 
-        <h2>LIBRARIA</h2>
-        <p>Registrasi Anggota Perpustakaan</p>
-
-        <?php if ($pesan != ""): ?>
-            <div class="pesan">
-                <?= htmlspecialchars($pesan) ?>
+        <div class="brand">
+            <div class="brand-mark">📖</div>
+            <div>
+                <h1>LIBRARIA</h1>
+                <p>Perpustakaan Digital</p>
             </div>
-        <?php endif; ?>
-
-        <form method="POST">
-
-            <label>Nama Lengkap</label>
-            <input
-                type="text"
-                name="nama"
-                required
-                value="<?= htmlspecialchars($_POST['nama'] ?? '') ?>"
-            >
-
-            <label>Username</label>
-            <input
-                type="text"
-                name="username"
-                required
-                value="<?= htmlspecialchars($_POST['username'] ?? '') ?>"
-            >
-
-            <label>Password</label>
-            <input
-                type="password"
-                name="password"
-                required
-                minlength="6"
-            >
-
-            <label>Jenis Pengguna</label>
-            <select name="jenis_pengguna" id="jenis_pengguna" required>
-                <option value="">-- Pilih Jenis Pengguna --</option>
-                <option value="siswa">Siswa</option>
-                <option value="guru">Guru</option>
-                <option value="karyawan">Karyawan</option>
-            </select>
-
-            <label>NISN / NIP</label>
-            <input
-                type="text"
-                name="nomor_identitas"
-                required
-                placeholder="Masukkan NISN atau NIP"
-            >
-
-            <div id="kelas-container">
-                <label>Kelas (Khusus Siswa)</label>
-                <input
-                    type="text"
-                    name="kelas"
-                    placeholder="Contoh: XI PPLG 2"
-                >
-            </div>
-
-            <button type="submit" name="daftar">
-                Daftar Sekarang
-            </button>
-
-        </form>
-
-        <div class="login-link">
-            Sudah punya akun?
-            <a href="login.php">Login di sini</a>
         </div>
 
-    </div>
+        <div class="visual-image">
+            <img src="assets/img2/ilustrasi-perpus.png"
+                 alt="Ilustrasi orang sedang membaca buku">
+        </div>
+
+        <p class="visual-quote">
+            Satu buku, sejuta pengetahuan.<br>
+            Mulai perjalanan membacamu.
+        </p>
+
+    </section>
+
+    <section class="auth-panel register-panel">
+
+        <div class="auth-form-wrap">
+
+            <p class="eyebrow">GABUNG BERSAMA KAMI</p>
+
+            <h2>Daftar Akun</h2>
+
+            <p class="form-subtitle">
+                Buat akun untuk mulai meminjam buku
+            </p>
+
+            <?php if ($pesan != ''): ?>
+                <div class="alert">
+                    <?= htmlspecialchars($pesan); ?>
+                </div>
+            <?php endif; ?>
+
+            <form method="POST">
+
+                <label>Nama Lengkap</label>
+                <div class="input-wrap">
+                    <span>♙</span>
+                    <input
+                        type="text"
+                        name="nama"
+                        placeholder="Masukkan nama lengkap"
+                        value="<?= htmlspecialchars($_POST['nama'] ?? ''); ?>"
+                        required
+                    >
+                </div>
+
+                <label>Username</label>
+                <div class="input-wrap">
+                    <span>@</span>
+                    <input
+                        type="text"
+                        name="username"
+                        placeholder="Buat username"
+                        value="<?= htmlspecialchars($_POST['username'] ?? ''); ?>"
+                        required
+                    >
+                </div>
+
+                <label>Jenis Pengguna</label>
+                <div class="input-wrap">
+                    <span>▤</span>
+                    <select
+                        name="jenis_pengguna"
+                        id="jenis_pengguna"
+                        onchange="aturIdentitas()"
+                        required
+                    >
+                        <option value="">Pilih jenis pengguna</option>
+                        <option value="siswa">Siswa</option>
+                        <option value="guru">Guru</option>
+                        <option value="karyawan">Karyawan</option>
+                    </select>
+                </div>
+
+                <label id="label-identitas">NISN / NIP</label>
+                <div class="input-wrap">
+                    <span>№</span>
+                    <input
+                        type="text"
+                        name="nomor_identitas"
+                        id="nomor_identitas"
+                        placeholder="Masukkan NISN atau NIP"
+                        required
+                    >
+                </div>
+
+                <div id="kelas-group">
+                    <label>Kelas</label>
+                    <div class="input-wrap">
+                        <span>⌂</span>
+                        <input
+                            type="text"
+                            name="kelas"
+                            id="kelas"
+                            placeholder="Contoh: XI PPLG 2"
+                        >
+                    </div>
+                </div>
+
+                <label>Password</label>
+                <div class="input-wrap">
+                    <span>♙</span>
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder="Minimal 6 karakter"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="show-password"
+                        onclick="togglePassword()"
+                    >◉</button>
+                </div>
+
+                <button type="submit" name="daftar" class="primary-btn">
+                    Daftar Sekarang <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="auth-switch">
+                <span>Sudah punya akun?</span>
+                <a href="login.php">Login di sini →</a>
+            </div>
+
+        </div>
+
+        <p class="copyright">LIBRARIA © 2026</p>
+
+    </section>
 
 </div>
 
 <script>
-const jenis = document.getElementById('jenis_pengguna');
-const kelas = document.getElementById('kelas-container');
+function togglePassword() {
+    const password = document.getElementById("password");
 
-function aturKelas() {
-    kelas.style.display = jenis.value === 'siswa' ? 'block' : 'none';
+    password.type =
+        password.type === "password" ? "text" : "password";
 }
 
-jenis.addEventListener('change', aturKelas);
-aturKelas();
+function aturIdentitas() {
+
+    const jenis = document.getElementById("jenis_pengguna").value;
+    const label = document.getElementById("label-identitas");
+    const input = document.getElementById("nomor_identitas");
+    const kelasGroup = document.getElementById("kelas-group");
+    const kelas = document.getElementById("kelas");
+
+    if (jenis === "siswa") {
+
+        label.textContent = "NISN";
+        input.placeholder = "Masukkan 10 digit NISN";
+
+        kelasGroup.style.display = "block";
+        kelas.required = true;
+
+    } else if (jenis === "guru" || jenis === "karyawan") {
+
+        label.textContent = "NIP";
+        input.placeholder = "Masukkan 18 digit NIP";
+
+        kelasGroup.style.display = "none";
+        kelas.required = false;
+
+    } else {
+
+        label.textContent = "NISN / NIP";
+        input.placeholder = "Masukkan NISN atau NIP";
+
+        kelasGroup.style.display = "block";
+        kelas.required = false;
+    }
+}
 </script>
 
 </body>

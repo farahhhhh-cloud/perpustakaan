@@ -1,0 +1,400 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+
+:root {
+  --dark: #263d32;
+  --sage: #54745c;
+  --light-sage: #a9bda5;
+  --cream: #f3f0e7;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "DM Sans", sans-serif;
+  background: linear-gradient(135deg, #1d3329, #385b47, #263d32);
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: 1180px;
+  min-height: 690px;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  overflow: hidden;
+  border-radius: 38px;
+  background: var(--dark);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+}
+
+.auth-visual {
+  padding: 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--cream);
+  color: var(--dark);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--dark);
+  border-radius: 50%;
+  font-size: 27px;
+}
+
+.brand h1 {
+  margin: 0;
+  font:
+    700 30px "Playfair Display",
+    serif;
+  letter-spacing: 1px;
+}
+
+.brand p {
+  margin: 3px 0 0;
+  font-size: 14px;
+}
+
+.visual-image {
+  width: 100%;
+  height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.visual-image img {
+  width: 118%;
+  height: 118%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.visual-quote {
+  margin: 0;
+  padding-left: 18px;
+  border-left: 4px solid var(--sage);
+  color: #314b3b;
+  font-size: 18px;
+  line-height: 1.55;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.auth-panel {
+  padding: 45px 65px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--dark);
+  color: white;
+}
+
+.auth-form-wrap {
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+}
+
+.eyebrow {
+  margin-bottom: 10px;
+  color: var(--light-sage);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.auth-panel h2 {
+  margin: 0;
+  color: var(--cream);
+  font:
+    700 52px "Playfair Display",
+    serif;
+}
+
+.form-subtitle {
+  margin: 8px 0 30px;
+  color: #d0d9d1;
+  font-size: 15px;
+}
+
+form label {
+  display: block;
+  margin: 17px 0 8px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input-wrap {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border: 1px solid rgba(169, 189, 165, 0.38);
+  border-radius: 30px;
+  background: rgba(10, 28, 20, 0.48);
+}
+
+.input-wrap:focus-within {
+  border-color: var(--light-sage);
+  box-shadow: 0 0 0 3px rgba(169, 189, 165, 0.12);
+}
+
+.input-wrap span {
+  color: var(--light-sage);
+  font-size: 19px;
+}
+
+.input-wrap input,
+.input-wrap select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: white;
+  background: transparent;
+  font:
+    14px "DM Sans",
+    sans-serif;
+}
+
+.input-wrap input::placeholder {
+  color: #9eafa3;
+}
+
+.input-wrap select {
+  cursor: pointer;
+}
+
+.input-wrap select option {
+  color: var(--dark);
+  background: var(--cream);
+}
+
+.show-password {
+  border: 0;
+  color: var(--light-sage);
+  background: transparent;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 58px;
+  margin-top: 30px;
+  border: 0;
+  border-radius: 30px;
+  color: var(--dark);
+  background: linear-gradient(100deg, #a9bda5, #7f9d7c);
+  font:
+    700 16px "DM Sans",
+    sans-serif;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.primary-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.primary-btn span {
+  margin-left: 8px;
+  font-size: 20px;
+}
+
+.auth-switch {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: #d0d9d1;
+  font-size: 13px;
+}
+
+.auth-switch a {
+  color: var(--light-sage);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+.copyright {
+  margin: 26px 0 0;
+  color: #aebdb2;
+  text-align: right;
+  font-size: 11px;
+}
+
+.alert {
+  margin-bottom: 16px;
+  padding: 12px 15px;
+  border: 1px solid rgba(255, 190, 170, 0.45);
+  border-radius: 12px;
+  color: #ffe0d7;
+  background: rgba(130, 52, 40, 0.22);
+  font-size: 13px;
+}
+
+/* Tampilan halaman registrasi */
+
+.register-panel {
+  padding-top: 30px;
+  padding-bottom: 25px;
+}
+
+.register-panel .form-subtitle {
+  margin-bottom: 18px;
+}
+
+.register-panel form label {
+  margin-top: 11px;
+}
+
+.register-panel .input-wrap {
+  min-height: 48px;
+}
+
+.register-panel .primary-btn {
+  margin-top: 22px;
+  min-height: 52px;
+}
+
+.register-panel .auth-switch {
+  margin-top: 18px;
+}
+
+/* Tampilan HP / tablet */
+
+@media (max-width: 850px) {
+  body {
+    padding: 18px;
+  }
+
+  .auth-shell {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+    min-height: auto;
+    border-radius: 28px;
+  }
+
+  .auth-visual {
+    display: none;
+  }
+
+  .auth-panel {
+    padding: 42px 28px 24px;
+    min-height: 650px;
+  }
+
+  .copyright {
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  body {
+    padding: 0;
+    background: var(--dark);
+  }
+
+  .auth-shell {
+    border-radius: 0;
+    min-height: 100vh;
+  }
+
+  .auth-panel {
+    padding: 34px 22px 22px;
+  }
+}
+
+/* MEMPERBESAR ILUSTRASI LOGIN */
+.auth-shell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.auth-visual {
+  background: #f3f0e7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 40px;
+  overflow: hidden;
+}
+
+.brand {
+  flex-shrink: 0;
+}
+
+.visual-image {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.visual-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.visual-quote {
+  flex-shrink: 0;
+  margin-top: 15px;
+}
+
+.auth-panel {
+  min-height: 100vh;
+}
+
+@media (max-width: 800px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-visual {
+    min-height: 550px;
+  }
+
+  .visual-image {
+    min-height: 350px;
+  }
+}
